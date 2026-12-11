@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amigo Secreto 2026</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="snow" id="snow"></div>
+
+    <main class="container">
+
+        <div class="christmas">🎄</div>
+
+        <h1>Amigo Secreto</h1>
+        <h2>Natal 2026</h2>
+
+        <p>A magia do Natal começa aqui!</p>
+
+        <div class="gift" id="gift">🎁</div>
+
+        <label for="nome">Quem é você?</label>
+
+        <select id="nome">
+            <option value="">Selecione seu nome</option>
+            <option value="Amanda">Amanda</option>
+            <option value="William">William</option>
+            <option value="Mateus">Mateus</option>
+            <option value="Isabela">Isabela</option>
+        </select>
+
+        <label for="codigo">Seu código secreto</label>
+
+        <input type="password" id="codigo"
+            placeholder="Digite seu código">
+
+        <button id="sortear">
+            Revelar meu amigo secreto
+        </button>
+
+<button type="button" id="primeiroAcesso">
+    Primeiro acesso? Crie sua senha 
+</button>
+
+<div id="trocaSenha" hidden>
+
+    <label for="novaSenha">
+        Novo código secreto
+    </label>
+
+    <input type="password" id="novaSenha"
+        placeholder="Crie sua nova senha"
+        minlength="6">
+
+    <label for="confirmarSenha">
+        Confirme seu código secreto
+    </label>
+
+    <input type="password" id="confirmarSenha"
+        placeholder="Repita sua nova senha">
+
+    <button type="button" id="salvarSenha">
+        Salvar meu código secreto
+    </button>
+
+</div>
+
+
+        <div id="resultado" hidden></div>
+
+        <footer>
+            Feito com amor e magia de Natal ❤️
+        </footer>
+
+    </main>
+
+    <script type="module" src="script.js"></script>
+
+</body>
+</html>
