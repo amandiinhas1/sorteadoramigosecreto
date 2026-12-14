@@ -20,7 +20,7 @@
         <p>A magia do Natal começa aqui!</p>
 
         <div class="gift" id="gift">🎁</div>
-
+<div id="areaLogin">
         <label for="nome">Quem é você?</label>
 
         <select id="nome">
@@ -35,12 +35,12 @@
 
         <input type="password" id="codigo"
             placeholder="Digite seu código">
+<button id="sortear">
+    Entrar
+</button>
+</div>
 
-        <button id="sortear">
-            Revelar meu amigo secreto
-        </button>
-
-<button type="button" id="primeiroAcesso">
+<button type="button" id="primeiroAcesso" hidden>
     Primeiro acesso? Crie sua senha 
 </button>
 
@@ -68,7 +68,22 @@
 </div>
 
 
-        <div id="resultado" hidden></div>
+       <div id="areaRevelar" hidden>
+
+    <h2 id="boasVindas"></h2>
+
+    <p>Seu amigo secreto está esperando por você.
+    Está pronto para descobrir?</p>
+
+    <button type="button" id="revelar">
+        Revelar meu amigo secreto 🎁
+    </button>
+<button type="button" id="sair" class="botaoSair">
+    Sair da minha conta
+</button>
+</div>
+
+<div id="resultado" hidden></div>
 
         <footer>
             Feito com amor e magia de Natal ❤️

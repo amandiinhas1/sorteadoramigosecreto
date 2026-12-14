@@ -3,7 +3,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, updatePassword } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
   // TODO: Add SDKs for Firebase products that you want to use
   // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -57,6 +57,11 @@ for (let i = 0; i < 60; i++) {
 
 const botao = document.getElementById("sortear");
 const resultado = document.getElementById("resultado");
+const trocaSenha = document.getElementById("trocaSenha");
+const primeiroAcesso = document.getElementById("primeiroAcesso");
+const salvarSenha = document.getElementById("salvarSenha");
+
+primeiroAcesso.hidden = true;
 
 botao.addEventListener("click", async () => {
 
@@ -64,21 +69,17 @@ botao.addEventListener("click", async () => {
     const codigo = document.getElementById("codigo").value;
 
     resultado.hidden = true;
+    trocaSenha.hidden = true;
+    document.getElementById("areaRevelar").hidden = true;
 
-    if (nome === "") {
-        alert("Selecione seu nome!");
-        return;
-    }
-
-    if (codigo === "") {
-        alert("Digite seu código secreto!");
+    if (!nome || !codigo) {
+        alert("Selecione seu nome e digite seu código!");
         return;
     }
 
     const email = nome.toLowerCase() + "@example.com";
 
     botao.disabled = true;
-    botao.innerText = "Abrindo seu presente...";
 
     try {
 
@@ -86,52 +87,46 @@ botao.addEventListener("click", async () => {
             auth, email, codigo
         );
 
-        const referencia = doc(
-            db, "sorteios", login.user.uid
-        );
+        const senhaRef = doc(db, "senhas", login.user.uid);
+        const senhaDoc = await getDoc(senhaRef);
 
-        const documento = await getDoc(referencia);
+        if (!senhaDoc.exists() || !senhaDoc.data().alterada) {
 
-        if (documento.exists()) {
+            trocaSenha.hidden = false;
 
-            resultado.innerText =
-                "Você tirou: " + documento.data().sorteado + " 🎀";
+            alert("Primeiro acesso! Crie seu novo código secreto.");
 
-            resultado.hidden = false;
-
-        } else {
-
-            alert("O sorteio ainda não foi realizado!");
-
+            return;
         }
+
+       document.getElementById("boasVindas").innerText =
+    "Olá, " + nome + "! 🎄";
+
+document.getElementById("areaRevelar").hidden = false;
+document.getElementById("areaLogin").hidden = true;
+resultado.hidden = true;
 
     } catch (erro) {
 
-        alert("Não foi possível acessar. Confira seu código ou conexão.");
-
+        alert("Confira seu código secreto ou conexão.");
         console.error(erro);
 
     } finally {
 
-        await signOut(auth).catch(console.error);
+  if (document.getElementById("areaRevelar").hidden) {
+    await signOut(auth).catch(console.error);
+}
 
-        document.getElementById("codigo").value = "";
+        if (trocaSenha.hidden) {
+            document.getElementById("codigo").value = "";
+        }
 
         botao.disabled = false;
-        botao.innerText = "Revelar meu amigo secreto";
+        botao.innerText = "Entrar";
 
     }
 
 });
-
-const primeiroAcesso = document.getElementById("primeiroAcesso");
-const trocaSenha = document.getElementById("trocaSenha");
-
-primeiroAcesso.addEventListener("click", () => {
-    trocaSenha.hidden = !trocaSenha.hidden;
-});
-
-const salvarSenha = document.getElementById("salvarSenha");
 
 salvarSenha.addEventListener("click", async () => {
 
@@ -140,13 +135,8 @@ salvarSenha.addEventListener("click", async () => {
     const novaSenha = document.getElementById("novaSenha").value;
     const confirmarSenha = document.getElementById("confirmarSenha").value;
 
-    if (nome === "") {
-        alert("Selecione seu nome!");
-        return;
-    }
-
-    if (codigo === "") {
-        alert("Digite seu código inicial!");
+    if (!nome || !codigo) {
+        alert("Informe seu nome e código inicial!");
         return;
     }
 
@@ -178,25 +168,83 @@ salvarSenha.addEventListener("click", async () => {
 
         await updatePassword(login.user, novaSenha);
 
-        alert("Seu código secreto foi salvo com sucesso!");
+        await setDoc(
+            doc(db, "senhas", login.user.uid),
+            { alterada: true }
+        );
+
+        alert("Novo código salvo! Entre com sua nova senha.");
 
         trocaSenha.hidden = true;
 
+        document.getElementById("codigo").value = "";
+        document.getElementById("novaSenha").value = "";
+        document.getElementById("confirmarSenha").value = "";
+
     } catch (erro) {
 
-        alert("Não foi possível alterar a senha. Confira seu código inicial.");
+        alert("Não foi possível concluir a alteração. Se a senha já mudou, tente entrar com a nova.");
         console.error(erro);
 
     } finally {
 
         await signOut(auth).catch(console.error);
 
-        document.getElementById("codigo").value = "";
-        document.getElementById("novaSenha").value = "";
-        document.getElementById("confirmarSenha").value = "";
-
         salvarSenha.disabled = false;
         botao.disabled = false;
+
     }
+
+});
+
+document.getElementById("revelar").addEventListener("click", async () => {
+
+    const usuario = auth.currentUser;
+
+    if (!usuario) {
+        alert("Entre novamente com sua senha!");
+        return;
+    }
+
+    try {
+
+        const referencia = doc(db, "sorteios", usuario.uid);
+        const documento = await getDoc(referencia);
+
+        if (documento.exists()) {
+
+            resultado.innerText =
+                "Você tirou: " + documento.data().sorteado + " 💗";
+
+            resultado.hidden = false;
+
+            document.getElementById("revelar").hidden = true;
+
+        } else {
+            alert("O sorteio ainda não foi realizado!");
+        }
+
+    } catch (erro) {
+        alert("Não foi possível revelar.");
+        console.error(erro);
+    } finally {
+        await signOut(auth).catch(console.error);
+    }
+
+});
+document.getElementById("sair").addEventListener("click", async () => {
+
+    await signOut(auth);
+
+    document.getElementById("areaLogin").hidden = false;
+    document.getElementById("areaRevelar").hidden = true;
+    document.getElementById("revelar").hidden = false;
+    document.getElementById("trocaSenha").hidden = true;
+
+    resultado.hidden = true;
+    resultado.innerText = "";
+
+    document.getElementById("nome").value = "";
+    document.getElementById("codigo").value = "";
 
 });

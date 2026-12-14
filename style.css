@@ -219,3 +219,16 @@ footer {
 #salvarSenha {
     margin-top: 15px;
 }
+button.botaoSair {
+    background: transparent;
+    color: #c75b8a;
+    border: 1px solid #c75b8a;
+    box-shadow: none;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+button.botaoSair:hover {
+    background: #fce4ec;
+    color: #a83d6c;
+}
